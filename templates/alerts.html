@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">库存预警</h2>
+
+<div class="card">
+    <div class="card-body">
+        {% if alerts %}
+        <div class="alert alert-warning">
+            <strong>注意：</strong> 以下药品需要关注！
+        </div>
+        
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>药品名称</th>
+                    <th>预警类型</th>
+                    <th>预警信息</th>
+                    <th>预警时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                <tr>
+                    <td>{{ alert.id }}</td>
+                    <td>{{ alert.medicine.name if alert.medicine else '-' }}</td>
+                    <td>
+                        {% if alert.alert_type == 'low_stock' %}
+                        <span class="badge badge-danger">库存不足</span>
+                        {% elif alert.alert_type == 'expiring' %}
+                        <span class="badge badge-warning">即将过期</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ alert.alert_message }}</td>
+                    <td>{{ alert.create_time.strftime('%Y-%m-%d %H:%M:%S') if alert.create_time else '-' }}</td>
+                    <td>
+                        {% if alert.is_read %}
+                        <span class="badge badge-secondary">已读</span>
+                        {% else %}
+                        <span class="badge badge-warning">未读</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not alert.is_read %}
+                        <a href="{{ url_for('read_alert', id=alert.id) }}" class="btn btn-sm btn-info">
+                            标记已读
+                        </a>
+                        {% endif %}
+                        {% if alert.alert_type == 'low_stock' %}
+                        <a href="{{ url_for('add_stock_in') }}" class="btn btn-sm btn-success">
+                            入库
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <span style="font-size: 64px;">✅</span>
+            </div>
+            <h4 class="text-success">暂无预警</h4>
+            <p class="text-muted">所有药品库存正常</p>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary mt-3">
+                返回首页
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
