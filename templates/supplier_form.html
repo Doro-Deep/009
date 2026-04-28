@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">
+    {% if supplier %}编辑供应商{% else %}添加供应商{% endif %}
+</h2>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="form-group">
+                <label for="name" class="form-label">供应商名称 *</label>
+                <input type="text" class="form-control" id="name" name="name" 
+                       value="{{ supplier.name if supplier else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="contact_person" class="form-label">联系人</label>
+                <input type="text" class="form-control" id="contact_person" name="contact_person" 
+                       value="{{ supplier.contact_person if supplier else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone" class="form-label">联系电话</label>
+                <input type="text" class="form-control" id="phone" name="phone" 
+                       value="{{ supplier.phone if supplier else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="address" class="form-label">地址</label>
+                <input type="text" class="form-control" id="address" name="address" 
+                       value="{{ supplier.address if supplier else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="email" class="form-label">邮箱</label>
+                <input type="email" class="form-control" id="email" name="email" 
+                       value="{{ supplier.email if supplier else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    {% if supplier %}保存修改{% else %}添加供应商{% endif %}
+                </button>
+                <a href="{{ url_for('suppliers') }}" class="btn btn-secondary">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
