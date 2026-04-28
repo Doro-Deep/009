@@ -32,8 +32,16 @@
         <div class="dashboard-card-icon red">
             💰
         </div>
-        <div class="dashboard-card-value">¥{{ "%.2f"|format(month_sales) }}</div>
+        <div class="dashboard-card-value">¥{{ "%.2f"|format(today_sales) }}</div>
         <div class="dashboard-card-label">今日销售额</div>
+    </div>
+    
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon green">
+            📊
+        </div>
+        <div class="dashboard-card-value">¥{{ "%.2f"|format(month_sales) }}</div>
+        <div class="dashboard-card-label">本月销售额</div>
     </div>
 </div>
 

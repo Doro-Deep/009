@@ -26,9 +26,16 @@ def dashboard():
     low_stock_medicines = Medicine.query.filter(Medicine.stock_quantity <= Medicine.min_stock).all()
     
     from sqlalchemy import func
+    from datetime import timedelta
+    
     today = date.today()
-    month_sales = db.session.query(func.sum(StockOut.total_price)).filter(
+    today_sales = db.session.query(func.sum(StockOut.total_price)).filter(
         func.date(StockOut.create_time) == today
+    ).scalar() or 0
+    
+    month_start = today.replace(day=1)
+    month_sales = db.session.query(func.sum(StockOut.total_price)).filter(
+        func.date(StockOut.create_time) >= month_start
     ).scalar() or 0
     
     return render_template('dashboard.html', 
@@ -37,6 +44,7 @@ def dashboard():
                          supplier_count=supplier_count,
                          stock_out_count=stock_out_count,
                          low_stock_medicines=low_stock_medicines,
+                         today_sales=today_sales,
                          month_sales=month_sales)
 
 @app.route('/categories')
@@ -274,7 +282,6 @@ def add_stock_in():
         
         medicine = Medicine.query.get(medicine_id)
         medicine.stock_quantity += quantity
-        medicine.purchase_price = purchase_price
         
         check_stock_alert(medicine)
         
@@ -334,7 +341,16 @@ def add_stock_out():
     return render_template('stock_out_form.html', medicines=medicines)
 
 def check_stock_alert(medicine):
-    if medicine.stock_quantity <= medicine.min_stock:
+    if medicine.stock_quantity > medicine.min_stock:
+        unread_alerts = StockAlert.query.filter_by(
+            medicine_id=medicine.id,
+            alert_type='low_stock',
+            is_read=0
+        ).all()
+        
+        for alert in unread_alerts:
+            alert.is_read = 1
+    else:
         existing_alert = StockAlert.query.filter_by(
             medicine_id=medicine.id,
             alert_type='low_stock',
