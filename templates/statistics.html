@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">数据统计</h2>
+
+<div class="dashboard-grid mb-4">
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon blue">
+            💰
+        </div>
+        <div class="dashboard-card-value">¥{{ "%.2f"|format(total_sales) }}</div>
+        <div class="dashboard-card-label">总销售额</div>
+    </div>
+    
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon green">
+            📅
+        </div>
+        <div class="dashboard-card-value">¥{{ "%.2f"|format(today_sales) }}</div>
+        <div class="dashboard-card-label">今日销售额</div>
+    </div>
+    
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon orange">
+            📊
+        </div>
+        <div class="dashboard-card-value">¥{{ "%.2f"|format(week_sales) }}</div>
+        <div class="dashboard-card-label">本周销售额</div>
+    </div>
+    
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon red">
+            📈
+        </div>
+        <div class="dashboard-card-value">¥{{ "%.2f"|format(month_sales) }}</div>
+        <div class="dashboard-card-label">本月销售额</div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                药品库存统计
+            </div>
+            <div class="card-body">
+                <div class="stat-item">
+                    <span class="stat-label">药品总数</span>
+                    <span class="stat-value">{{ total_medicines }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">库存不足药品</span>
+                    <span class="stat-value text-danger">{{ low_stock_count }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">库存正常药品</span>
+                    <span class="stat-value text-success">{{ total_medicines - low_stock_count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                分类统计
+            </div>
+            <div class="card-body">
+                {% if category_stats %}
+                    {% for stat in category_stats %}
+                    <div class="stat-item">
+                        <span class="stat-label">{{ stat.name }}</span>
+                        <span class="stat-value">{{ stat.count }} 种药品</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-3">暂无分类数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                供应商统计
+            </div>
+            <div class="card-body">
+                {% if supplier_stats %}
+                    {% for stat in supplier_stats %}
+                    <div class="stat-item">
+                        <span class="stat-label">{{ stat.name }}</span>
+                        <span class="stat-value">{{ stat.count }} 种药品</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-3">暂无供应商数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                快速操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('stock_in') }}" class="btn btn-success">查看入库记录</a>
+                    <a href="{{ url_for('stock_out') }}" class="btn btn-warning text-white">查看出库记录</a>
+                    <a href="{{ url_for('search') }}" class="btn btn-info">数据查询</a>
+                    <a href="{{ url_for('alerts') }}" class="btn btn-danger">库存预警</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

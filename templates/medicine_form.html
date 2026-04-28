@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">
+    {% if medicine %}编辑药品{% else %}添加药品{% endif %}
+</h2>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="name" class="form-label">药品名称 *</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ medicine.name if medicine else '' }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category_id" class="form-label">药品分类</label>
+                        <select class="form-control" id="category_id" name="category_id">
+                            <option value="">请选择分类</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" 
+                                    {% if medicine and medicine.category_id == category.id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="supplier_id" class="form-label">供应商</label>
+                        <select class="form-control" id="supplier_id" name="supplier_id">
+                            <option value="">请选择供应商</option>
+                            {% for supplier in suppliers %}
+                            <option value="{{ supplier.id }}" 
+                                    {% if medicine and medicine.supplier_id == supplier.id %}selected{% endif %}>
+                                {{ supplier.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="specification" class="form-label">规格</label>
+                        <input type="text" class="form-control" id="specification" name="specification" 
+                               value="{{ medicine.specification if medicine else '' }}" 
+                               placeholder="例如：10g×10袋">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="unit" class="form-label">单位</label>
+                        <input type="text" class="form-control" id="unit" name="unit" 
+                               value="{{ medicine.unit if medicine else '' }}" 
+                               placeholder="例如：盒、瓶">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="batch_number" class="form-label">批号</label>
+                        <input type="text" class="form-control" id="batch_number" name="batch_number" 
+                               value="{{ medicine.batch_number if medicine else '' }}">
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="purchase_price" class="form-label">进货价</label>
+                        <input type="number" step="0.01" class="form-control" id="purchase_price" name="purchase_price" 
+                               value="{{ medicine.purchase_price if medicine else '' }}" 
+                               placeholder="请输入进货价">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sale_price" class="form-label">销售价</label>
+                        <input type="number" step="0.01" class="form-control" id="sale_price" name="sale_price" 
+                               value="{{ medicine.sale_price if medicine else '' }}" 
+                               placeholder="请输入销售价">
+                    </div>
+                    
+                    {% if not medicine %}
+                    <div class="form-group">
+                        <label for="stock_quantity" class="form-label">初始库存</label>
+                        <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" 
+                               value="0" placeholder="请输入初始库存">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="form-group">
+                        <label for="min_stock" class="form-label">最小库存预警值</label>
+                        <input type="number" class="form-control" id="min_stock" name="min_stock" 
+                               value="{{ medicine.min_stock if medicine else 10 }}" 
+                               placeholder="请输入最小库存预警值">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="production_date" class="form-label">生产日期</label>
+                        <input type="date" class="form-control" id="production_date" name="production_date" 
+                               value="{{ medicine.production_date.strftime('%Y-%m-%d') if medicine and medicine.production_date else '' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expiry_date" class="form-label">有效期</label>
+                        <input type="date" class="form-control" id="expiry_date" name="expiry_date" 
+                               value="{{ medicine.expiry_date.strftime('%Y-%m-%d') if medicine and medicine.expiry_date else '' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="description" class="form-label">药品描述</label>
+                <textarea class="form-control" id="description" name="description" rows="3">
+                    {{- medicine.description if medicine else '' -}}
+                </textarea>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    {% if medicine %}保存修改{% else %}添加药品{% endif %}
+                </button>
+                <a href="{{ url_for('medicines') }}" class="btn btn-secondary">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

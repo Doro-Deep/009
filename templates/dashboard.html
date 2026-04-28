@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">系统概览</h2>
+
+<div class="dashboard-grid">
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon blue">
+            💊
+        </div>
+        <div class="dashboard-card-value">{{ medicine_count }}</div>
+        <div class="dashboard-card-label">药品总数</div>
+    </div>
+    
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon green">
+            🏷️
+        </div>
+        <div class="dashboard-card-value">{{ category_count }}</div>
+        <div class="dashboard-card-label">药品分类</div>
+    </div>
+    
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon orange">
+            🏭
+        </div>
+        <div class="dashboard-card-value">{{ supplier_count }}</div>
+        <div class="dashboard-card-label">供应商</div>
+    </div>
+    
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon red">
+            💰
+        </div>
+        <div class="dashboard-card-value">¥{{ "%.2f"|format(today_sales) }}</div>
+        <div class="dashboard-card-label">今日销售额</div>
+    </div>
+    
+    <div class="dashboard-card">
+        <div class="dashboard-card-icon green">
+            📊
+        </div>
+        <div class="dashboard-card-value">¥{{ "%.2f"|format(month_sales) }}</div>
+        <div class="dashboard-card-label">本月销售额</div>
+    </div>
+</div>
+
+{% if low_stock_medicines %}
+<div class="card mt-4">
+    <div class="card-header bg-warning text-white">
+        ⚠️ 库存预警
+    </div>
+    <div class="card-body">
+        <p>以下药品库存不足，请及时补货：</p>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>药品名称</th>
+                    <th>当前库存</th>
+                    <th>最小库存</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for medicine in low_stock_medicines %}
+                <tr>
+                    <td>{{ medicine.name }}</td>
+                    <td>{{ medicine.stock_quantity }}</td>
+                    <td>{{ medicine.min_stock }}</td>
+                    <td>
+                        <span class="badge badge-danger">库存不足</span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('add_stock_in') }}" class="btn btn-sm btn-success">入库</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="card mt-4">
+    <div class="card-header">
+        快捷操作
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <a href="{{ url_for('add_medicine') }}" class="btn btn-primary btn-block">
+                    添加药品
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="{{ url_for('add_stock_in') }}" class="btn btn-success btn-block">
+                    药品入库
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="{{ url_for('add_stock_out') }}" class="btn btn-warning btn-block text-white">
+                    药品出库
+                </a>
+            </div>
+            <div class="col-md-3 mb-3">
+                <a href="{{ url_for('search') }}" class="btn btn-info btn-block">
+                    数据查询
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

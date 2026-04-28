@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>药品入库管理</h2>
+    <a href="{{ url_for('add_stock_in') }}" class="btn btn-success">
+        新增入库
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if stock_ins %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>药品名称</th>
+                        <th>供应商</th>
+                        <th>入库数量</th>
+                        <th>进货价</th>
+                        <th>总价</th>
+                        <th>操作人</th>
+                        <th>入库时间</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock_in in stock_ins %}
+                    <tr>
+                        <td>{{ stock_in.id }}</td>
+                        <td>{{ stock_in.medicine.name if stock_in.medicine else '-' }}</td>
+                        <td>{{ stock_in.supplier.name if stock_in.supplier else '-' }}</td>
+                        <td>{{ stock_in.quantity }}</td>
+                        <td>¥{{ "%.2f"|format(stock_in.purchase_price) if stock_in.purchase_price else '-' }}</td>
+                        <td>¥{{ "%.2f"|format(stock_in.total_price) if stock_in.total_price else '-' }}</td>
+                        <td>{{ stock_in.operator or '-' }}</td>
+                        <td>{{ stock_in.create_time.strftime('%Y-%m-%d %H:%M:%S') if stock_in.create_time else '-' }}</td>
+                        <td>{{ stock_in.remark or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <p class="text-muted">暂无入库记录</p>
+            <a href="{{ url_for('add_stock_in') }}" class="btn btn-success">
+                新增入库
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
